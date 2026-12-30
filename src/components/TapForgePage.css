@@ -1,0 +1,279 @@
+@media (prefers-reduced-motion: no-preference) {
+  .forge figure::before {
+    animation: forge-spin 18s linear infinite;
+  }
+  .forge figure {
+    animation: forge-float 2.4s ease-in-out infinite alternate;
+  }
+  .forge nav :is(a, button) {
+    transition: translate 100ms ease-out;
+  }
+  .forge nav :is(a, button):is(:hover, :focus-visible, [aria-pressed=true]) {
+    translate: 5px 0;
+  }
+  .studio-wordmark::before,
+  .forge nav :is(a, button)::before {
+    animation: forge-brush 490ms steps(1) infinite;
+  }
+  .forge nav a:hover svg:last-child {
+    animation: forge-arrow 380ms ease-out infinite alternate;
+  }
+  .forge nav button[aria-pressed=true] img {
+    animation: forge-pan 2.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes forge-brush {
+  25% { mask-image: url('/assets/brush-2.png'); }
+  50% { mask-image: url('/assets/brush-3.png'); }
+  75% { mask-image: url('/assets/brush-4.png'); }
+}
+@keyframes forge-spin { to { rotate: 360deg; } }
+@keyframes forge-float { to { translate: 0 -6px; rotate: -1.5deg; } }
+@keyframes forge-pan { to { object-position: 50% 59%; } }
+@keyframes forge-arrow { to { translate: 3px -3px; } }
+
+.forge {
+  height: 100%;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: clamp(1rem, 3vh, 2.25rem) 5vw 4rem;
+}
+.forge header, .forge figcaption, .forge button, .forge a {
+  display: flex;
+  align-items: center;
+}
+.forge header {
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+.studio-wordmark { isolation: isolate; }
+.forge .studio-wordmark {
+  position: relative;
+  width: clamp(8.125rem, 15vw, 16.25rem);
+}
+.studio-wordmark::before {
+  inset: -42% -27% -37% -24%;
+  background: rgb(12 9 7 / 78%);
+}
+.forge button, .forge a {
+  cursor: pointer;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 800;
+}
+.forge header a {
+  background: var(--parchment);
+  color: var(--ink);
+  padding: 0.6875rem 1.25rem;
+  font-size: 0.875rem;
+}
+.forge header a:hover { background: #ffad43; }
+.forge-layout {
+  margin: 0 auto;
+  width: min(100%, 91.25rem);
+  display: grid;
+  grid-template-columns: 57% 43%;
+  align-items: center;
+  min-height: 85dvh;
+  padding-top: 2vh;
+}
+.forge-story { padding-left: 3vw; }
+.forge h1 {
+  position: relative;
+  isolation: isolate;
+  width: max-content;
+  transform: rotate(-5deg);
+  margin: 4vh 0 max(7vh, min(5.3vw, 9vh, 5.625rem));
+}
+.forge h1 .menu-word { font-size: min(6.6vw, 11vh, 6.875rem); }
+.forge-paint {
+  position: absolute;
+  inset: -130% calc(-66% - max(0px, 16vw - 18.75rem)) -130% min(-40%, -12vw, 42.5rem - 53vw);
+  z-index: -1;
+  pointer-events: none;
+}
+.forge small {
+  position: absolute;
+  right: 0;
+  top: 98%;
+  background: var(--ink);
+  padding: 3px 1.125rem;
+  font: bold 0.75rem var(--font-body);
+}
+.forge p {
+  max-width: 34em;
+  font: clamp(1.0625rem, 1.53vw, 1.5rem)/1.4 var(--font-serif);
+  text-shadow: 0 1px 0.3125rem black, 0 1px 0.75rem black;
+}
+.forge-genres, .forge-genres ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3125rem 0.75rem;
+}
+.forge-genres {
+  margin: 0.625rem 0 1.25rem;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 0.3125rem black;
+}
+.forge-genres strong {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.6875rem;
+  color: #ffb34e;
+}
+.forge-genres li + li::before {
+  content: '✦';
+  margin-right: 0.75rem;
+  color: #ffae46;
+}
+.forge-menus {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 6%;
+  padding-right: 4%;
+}
+.forge nav {
+  position: relative;
+  isolation: isolate;
+  border-left: 4px solid var(--parchment);
+}
+.forge nav h2 {
+  padding: 1px 0.875rem;
+  color: var(--ink);
+  background: linear-gradient(95deg, var(--parchment) 64%, transparent);
+  font: bold 1.0625rem/1.2 var(--font-serif);
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+}
+.forge nav h2::first-letter { font-size: 1.35em; }
+.forge nav :is(a, button) {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(2.625rem, 5.7vh, 3.75rem);
+  padding: 0 6%;
+  justify-content: flex-start;
+  font: bold clamp(1.125rem, 1.65vw, 1.75rem)/1 var(--font-serif);
+  background: linear-gradient(95deg, #0c0907f5, #17120edf);
+  border-bottom: 1px solid #fce8c888;
+  border-radius: 0 0.9375rem 0 38% / 0 0.75rem 0 0.625rem;
+}
+.forge nav a svg:last-child { margin-left: auto; }
+.forge nav button span {
+  font: 900 0.88em 'Bodoni Moda', serif;
+  color: var(--amber);
+}
+.forge nav button img {
+  position: absolute;
+  right: 0;
+  width: 47%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 41%;
+  mask-image: linear-gradient(90deg, transparent, black 64%);
+  z-index: -1;
+}
+.forge nav :is(a, button):is(:hover, :focus-visible, [aria-pressed=true]) {
+  color: #100a05;
+}
+.forge nav :is(a, button):is(:hover, :focus-visible, [aria-pressed=true])::before {
+  inset: -31% -19% -32% -16%;
+  background: linear-gradient(95deg, #ed7027, #ffbb46 55%, #ee6f26);
+}
+.studio-wordmark::before,
+.forge nav :is(a, button):is(:hover, :focus-visible, [aria-pressed=true])::before {
+  content: '';
+  position: absolute;
+  mask: url('/assets/brush-1.png') center / 100% 100% no-repeat;
+  z-index: -2;
+  pointer-events: none;
+}
+.forge nav button[aria-pressed=false]:hover::before { opacity: 0.75; }
+.forge nav button:nth-of-type(2) img { object-position: 50% 65%; }
+.forge nav button:is(:hover, :focus-visible, [aria-pressed=true]) span { color: inherit; }
+.forge-copy {
+  margin-top: 1rem;
+  min-height: 7em;
+  padding: 0.5rem 8% 0.75rem 0;
+  text-shadow: 0 2px 0.375rem black;
+  background: linear-gradient(95deg, #0c0907db 60%, transparent);
+  box-shadow: -1rem 0 #0c0907db;
+}
+.forge-copy h2 { font: bold clamp(1.3125rem, 2vw, 2rem)/1.2 var(--font-serif); margin-bottom: 0.375rem; }
+.forge-copy p { font: 0.9375rem/1.5 var(--font-body); }
+.forge figure {
+  position: relative;
+  justify-self: center;
+  width: min(36vw, 39vh, 26.875rem);
+  isolation: isolate;
+}
+.forge figure::before {
+  content: '';
+  position: absolute;
+  width: 145%;
+  aspect-ratio: 1;
+  left: -22%;
+  top: 9%;
+  border-radius: 50%;
+  border: 1px dashed #fce8c880;
+  outline: 1px solid #fce8c844;
+  outline-offset: 0.75rem;
+  background: radial-gradient(#ee682260, #cc480b35 67%, transparent 68%);
+  z-index: -2;
+}
+.forge-count {
+  position: absolute;
+  right: -31%;
+  top: -8%;
+  font: 900 min(17vw, 24vh)/1 'Bodoni Moda', serif;
+  color: var(--parchment);
+  z-index: -1;
+}
+.forge figure img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 4px solid var(--ink);
+  outline: 1px solid #fce8c88c;
+  box-shadow: 0.75rem 0.75rem 0 #090605a8;
+  rotate: 3deg;
+}
+.forge figcaption {
+  position: relative;
+  margin: 1rem auto 0;
+  width: max-content;
+  gap: 1rem;
+  background: var(--ink);
+  padding: 0 0.625rem;
+  font-weight: 800;
+}
+.forge figcaption button { width: 2.75rem; height: 2.75rem; }
+.forge figcaption button:hover { color: var(--amber); }
+
+@media (max-width: 840px) {
+  .forge-layout { display: block; max-width: 560px; }
+  .forge-story { padding: 0; }
+  .forge h1 { margin: 48px auto 56px; }
+  .forge h1 .menu-word { font-size: min(10vw, 70px); }
+  .forge-paint { inset: -145% -60% -145% -44%; }
+  .forge-menus { padding-right: 0; gap: 5%; }
+  .forge nav :is(a, button) { font-size: 17px; gap: 5px; height: 44px; }
+  .forge nav h2 { font-size: 14px; padding-left: 8px; }
+  .forge-genres, .forge-genres ul { gap: 4px 7px; font-size: 12px; }
+  .forge-genres li + li::before { margin-right: 7px; }
+  .forge figure { width: min(64vw, 320px); margin: 42px auto 0; }
+  .forge-count { right: -24%; }
+  .forge-copy { min-height: 0; padding: 14px; background: #0c0907dd; }
+}
+
+@media (max-width: 440px) {
+  .forge nav a svg:last-child { display: none; }
+  .forge nav a { white-space: nowrap; padding: 0 8px; }
+  .forge nav button img { width: 40%; }
+}
+
+@media (max-width: 370px) {
+  .forge nav :is(a, button) { font-size: 15px; padding: 0 5px; }
+}

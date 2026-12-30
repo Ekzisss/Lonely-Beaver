@@ -15,8 +15,8 @@ const BRUSH_SRCS = [
 ]
 
 interface BlotchStamp {
-  x: number
-  y: number
+  offsetX: number
+  offsetY: number
   w: number
   h: number
   angle: number
@@ -26,11 +26,8 @@ interface BlotchStamp {
   flipY: boolean
   age: number
   life: number
-  fadeInFrac: number
-  fadeOutFrac: number
   darkWeight: number
-  vx: number
-  vy: number
+  anchor: { x: number; y: number; phase: number }
 }
 
 // Generate diverse, organic round watercolor/dry-brush dab sprites (100% anti-aliased, non-rectangular)
@@ -48,74 +45,38 @@ function createRoundWatercolorDab(seed: number): HTMLCanvasElement {
     return s / 233280
   }
 
-  const cx = size / 2
-  const cy = size / 2
-
-  // 1. Soft irregular round watercolor core built from 5–7 overlapping organic round puddles
-  const mainLobes = 5 + Math.floor(rand() * 3)
-  for (let l = 0; l < mainLobes; l++) {
-    const ox = cx + (rand() - 0.5) * 34
-    const oy = cy + (rand() - 0.5) * 34
-    const rx = 44 + rand() * 34
-    const ry = 42 + rand() * 32
-    const rot = rand() * Math.PI
-
-    ctx.save()
-    ctx.translate(ox, oy)
-    ctx.rotate(rot)
-    const g = ctx.createRadialGradient(0, 0, rx * 0.25, 0, 0, Math.max(rx, ry))
-    g.addColorStop(0, 'rgba(255,255,255,1)')
-    g.addColorStop(0.76, 'rgba(255,255,255,0.96)')
-    g.addColorStop(0.92, 'rgba(255,255,255,0.55)')
-    g.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = g
-    ctx.beginPath()
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
+  const pixels = ctx.createImageData(size, size)
+  const field = new Float32Array(size * size)
+  let amplitude = 0.38
+  for (const step of [40, 20, 10, 5, 2, 1]) {
+    const stride = size / step + 1
+    const grid = Float32Array.from({ length: stride * stride }, () => rand() - 0.5)
+    for (let y = 0; y < size; y++) {
+      const fy = (y % step) / step
+      for (let x = 0; x < size; x++) {
+        const fx = (x % step) / step
+        const i = Math.floor(y / step) * stride + Math.floor(x / step)
+        const top = grid[i] * (1 - fx) + grid[i + 1] * fx
+        const bottom = grid[i + stride] * (1 - fx) + grid[i + stride + 1] * fx
+        field[y * size + x] += amplitude * (top * (1 - fy) + bottom * fy)
+      }
+    }
+    amplitude *= 0.74
   }
 
-  // 2. Painterly dry-brush bristle dabs & organic feathering around the round perimeter
-  const dabs = 42
-  for (let i = 0; i < dabs; i++) {
-    const angle = (i / dabs) * Math.PI * 2 + (rand() - 0.5) * 0.22
-    const dist = 50 + rand() * 32
-    const px = cx + Math.cos(angle) * dist
-    const py = cy + Math.sin(angle) * dist
-    const rw = 8 + rand() * 18
-    const rh = 4 + rand() * 11
-
-    ctx.save()
-    ctx.translate(px, py)
-    ctx.rotate(angle + (rand() - 0.5) * 0.9)
-    ctx.fillStyle = `rgba(255,255,255,${0.45 + rand() * 0.5})`
-    ctx.beginPath()
-    ctx.ellipse(0, 0, rw, rh, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.restore()
+  for (let i = 0; i < field.length; i++) {
+    const x = (i % size) / size - 0.5
+    const y = Math.floor(i / size) / size - 0.5
+    const distance = Math.sqrt(x * x + y * y)
+    const edge = 0.36 - distance + field[i] * 0.58
+    pixels.data[i * 4 + 3] = Math.min(edge * 6800, (0.5 - distance) * 5100)
   }
-
-  // 3. Small crisp round paint droplets near the outer rim
-  const droplets = 12
-  for (let i = 0; i < droplets; i++) {
-    const angle = rand() * Math.PI * 2
-    const dist = 78 + rand() * 30
-    const px = cx + Math.cos(angle) * dist
-    const py = cy + Math.sin(angle) * dist
-    const r = 2.2 + rand() * 5.2
-
-    ctx.fillStyle = `rgba(255,255,255,${0.65 + rand() * 0.35})`
-    ctx.beginPath()
-    ctx.arc(px, py, r, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
+  ctx.putImageData(pixels, 0, 0)
   return c
 }
 
 function createStamp(
-  W: number,
-  H: number,
+  puddles: BlotchStamp['anchor'][],
   persistent: boolean,
   roundCount: number,
   initial = false
@@ -124,16 +85,18 @@ function createStamp(
   // ~80% round organic watercolor blotches, ~20% short dry-brush streaks for variety
   const kind: 'round' | 'stroke' = Math.random() < 0.8 ? 'round' : 'stroke'
 
-  let x: number
-  let y: number
+  const tail = zone < 0.4
+  const anchor = tail ? puddles[puddles.length - 1] : puddles[Math.floor(Math.random() * puddles.length)]
+  const direction = tail
+    ? (Math.random() - 0.5) * Math.PI
+    : (zone < 0.7 ? -1 : 1) * (0.25 + Math.random() * 0.5) * Math.PI
+  const distance = 39 + Math.random() * 11
   let w: number
   let h: number
   let angle: number
 
   if (zone < 0.4) {
     // Round blooming blotches right off the right side/tail
-    x = W * (0.6 + Math.random() * 0.24)
-    y = H * (0.26 + Math.random() * 0.48)
     if (kind === 'round') {
       const base = persistent ? 105 + Math.random() * 75 : 52 + Math.random() * 58
       w = base * (0.88 + Math.random() * 0.32)
@@ -145,8 +108,6 @@ function createStamp(
     angle = (Math.random() - 0.5) * Math.PI
   } else if (zone < 0.7) {
     // Top rim organic round blooms
-    x = W * (0.08 + Math.random() * 0.62)
-    y = H * (0.2 + Math.random() * 0.14)
     if (kind === 'round') {
       const base = persistent ? 96 + Math.random() * 72 : 48 + Math.random() * 52
       w = base * (0.9 + Math.random() * 0.34)
@@ -158,8 +119,6 @@ function createStamp(
     angle = (Math.random() - 0.5) * 1.4
   } else {
     // Bottom rim organic round blooms
-    x = W * (0.08 + Math.random() * 0.64)
-    y = H * (0.66 + Math.random() * 0.14)
     if (kind === 'round') {
       const base = persistent ? 98 + Math.random() * 74 : 50 + Math.random() * 54
       w = base * (0.9 + Math.random() * 0.34)
@@ -171,10 +130,11 @@ function createStamp(
     angle = (Math.random() - 0.5) * 1.4
   }
 
-  const life = persistent ? 2.2 + Math.random() * 2.6 : 0.45 + Math.random() * 0.75
+  const life = persistent ? 0.26 + Math.random() * 0.28 : 0.075 + Math.random() * 0.09
   return {
-    x,
-    y,
+    anchor,
+    offsetX: Math.cos(direction) * distance,
+    offsetY: Math.sin(direction) * distance,
     w,
     h,
     angle,
@@ -187,13 +147,11 @@ function createStamp(
     flipY: Math.random() > 0.5,
     age: initial ? Math.random() * life : 0,
     life,
-    fadeInFrac: persistent ? 0.18 : 0.2,
-    fadeOutFrac: persistent ? 0.32 : 0.4,
     darkWeight: persistent ? 0.38 + Math.random() * 0.35 : 0.18 + Math.random() * 0.3,
-    vx: (Math.random() - 0.38) * (persistent ? 4 : 13),
-    vy: (Math.random() - 0.5) * (persistent ? 3.5 : 11),
   }
 }
+
+let dabCache: HTMLCanvasElement[] | undefined
 
 export function PaintSplash({
   accent,
@@ -228,8 +186,8 @@ export function PaintSplash({
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    // 6 distinct organic round watercolor dab sprites
-    const roundDabs = Array.from({ length: 6 }, (_, i) => createRoundWatercolorDab(i + 1))
+    dabCache ??= Array.from({ length: 6 }, (_, i) => createRoundWatercolorDab(i + 1))
+    const roundDabs = dabCache
 
     let loadedCount = 0
     const strokeImages: HTMLImageElement[] = BRUSH_SRCS.map((src) => {
@@ -254,10 +212,10 @@ export function PaintSplash({
     ]
 
     const persistentStamps: BlotchStamp[] = Array.from({ length: 10 }, () =>
-      createStamp(W, H, true, roundDabs.length, true)
+      createStamp(corePuddles, true, roundDabs.length, true)
     )
     const fastStamps: BlotchStamp[] = Array.from({ length: 10 }, () =>
-      createStamp(W, H, false, roundDabs.length, true)
+      createStamp(corePuddles, false, roundDabs.length, true)
     )
 
     const drawSpriteTo = (
@@ -283,6 +241,7 @@ export function PaintSplash({
     }
 
     let elapsed = 0
+    const puddleY = (p: BlotchStamp['anchor']) => p.y + Math.cos(elapsed * 0.8 + p.phase) * 5
     let lastTime = performance.now()
     let rafId = 0
 
@@ -296,18 +255,24 @@ export function PaintSplash({
       // 1. Overlapping round watercolor core puddles (zero rectangular bar silhouette!)
       for (let i = 0; i < corePuddles.length; i++) {
         const c = corePuddles[i]
+        const previous = corePuddles[i - 1]
+        if (previous) {
+          const midX = (previous.x + c.x) / 2
+          const midY = (puddleY(previous) + puddleY(c)) / 2
+          drawSpriteTo(mctx, roundDabs[i + 1], midX, midY, 230, 202, c.phase, false, false, 1)
+        }
         const dab = roundDabs[c.dabIdx]
         const breathe = 1 + Math.sin(elapsed * 1.0 + c.phase) * 0.04
         const rot = Math.sin(elapsed * 0.45 + c.phase) * 0.14
-        const dy = Math.cos(elapsed * 0.8 + c.phase) * 5
+        const y = puddleY(c)
 
         drawSpriteTo(
           rctx,
           dab,
           c.x,
-          c.y + dy,
-          c.w * breathe * 1.09,
-          c.h * breathe * 1.11,
+          y,
+          c.w * breathe * 1.025,
+          c.h * breathe * 1.035,
           rot,
           i % 2 === 1,
           false,
@@ -317,7 +282,7 @@ export function PaintSplash({
           mctx,
           dab,
           c.x,
-          c.y + dy,
+          y,
           c.w * breathe,
           c.h * breathe,
           rot,
@@ -329,27 +294,11 @@ export function PaintSplash({
 
       const processStamps = (list: BlotchStamp[], persistent: boolean) => {
         for (let i = 0; i < list.length; i++) {
+          list[i].age += dt
+          if (list[i].age >= list[i].life) {
+            list[i] = createStamp(corePuddles, persistent, roundDabs.length)
+          }
           const s = list[i]
-          s.age += dt
-          s.x += s.vx * dt
-          s.y += s.vy * dt
-          if (s.age >= s.life) {
-            list[i] = createStamp(W, H, persistent, roundDabs.length, false)
-            continue
-          }
-
-          const p = s.age / s.life
-          let env: number
-          if (p < s.fadeInFrac) {
-            const t = p / s.fadeInFrac
-            env = 1 - (1 - t) * (1 - t)
-          } else if (p < 1 - s.fadeOutFrac) {
-            env = 1
-          } else {
-            const t = (1 - p) / s.fadeOutFrac
-            env = Math.max(0, t * t)
-          }
-
           const source: CanvasImageSource | undefined =
             s.kind === 'round'
               ? roundDabs[s.spriteIdx]
@@ -358,33 +307,34 @@ export function PaintSplash({
                 : roundDabs[s.spriteIdx % roundDabs.length]
 
           if (!source) continue
-          const scale = 0.55 + env * 0.5
+          const x = s.anchor.x + s.offsetX
+          const y = puddleY(s.anchor) + s.offsetY
 
           // Darker pooled watercolor rim
           drawSpriteTo(
             rctx,
             source,
-            s.x,
-            s.y,
-            s.w * scale * 1.1,
-            s.h * scale * 1.12,
+            x,
+            y,
+            s.w * 1.02,
+            s.h * 1.03,
             s.angle,
             s.flipX,
             s.flipY,
-            env * 0.92
+            0.65
           )
           // Brighter inner pigment core
           drawSpriteTo(
             mctx,
             source,
-            s.x,
-            s.y,
-            s.w * scale * 0.94,
-            s.h * scale * 0.92,
+            x,
+            y,
+            s.w * 0.94,
+            s.h * 0.92,
             s.angle,
             s.flipX,
             s.flipY,
-            env * (1 - s.darkWeight * 0.35)
+            1 - s.darkWeight * 0.35
           )
         }
       }
@@ -414,9 +364,9 @@ export function PaintSplash({
         H * 0.5,
         W * 0.52
       )
-      bodyGrad.addColorStop(0, secondaryAccent)
-      bodyGrad.addColorStop(0.45, accent)
-      bodyGrad.addColorStop(1, darkAccent)
+      bodyGrad.addColorStop(0, accent)
+      bodyGrad.addColorStop(0.38, secondaryAccent)
+      bodyGrad.addColorStop(1, accent)
       mctx.fillStyle = bodyGrad
       mctx.fillRect(0, 0, W, H)
 
@@ -439,12 +389,13 @@ export function PaintSplash({
     drawFrame(0)
 
     const tick = (now: number) => {
-      const dt = Math.min((now - lastTime) * 0.001, 0.05)
-      lastTime = now
-      drawFrame(dt)
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(tick)
+      const interval = 1000 / 15
+      const delta = now - lastTime
+      if (delta >= interval) {
+        lastTime = now - (delta % interval)
+        drawFrame(Math.min(Math.floor(delta / interval), 3) / 15)
       }
+      rafId = requestAnimationFrame(tick)
     }
 
     if (!reducedMotion) {

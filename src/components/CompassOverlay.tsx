@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 
@@ -53,6 +54,7 @@ export function CompassOverlay({
   activeIndex,
   accent,
 }: CompassOverlayProps) {
+  const ru = useLanguage() === 'ru'
   const numRef = useRef<HTMLDivElement>(null)
   const wheelRef = useRef<HTMLDivElement>(null)
 
@@ -82,7 +84,7 @@ export function CompassOverlay({
       <svg
         viewBox="0 0 1440 810"
         preserveAspectRatio="xMidYMid slice"
-        className="h-full w-full opacity-75"
+        className="h-full w-full"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -111,7 +113,7 @@ export function CompassOverlay({
                 0 0 0 0 1
                 0 0 0 0 1
                 0 0 0 0 1
-                2.6 0 0 0 -0.45"
+                2.6 0 0 0 -0.25"
             />
           </filter>
 
@@ -138,7 +140,7 @@ export function CompassOverlay({
                 0 0 0 0 1
                 0 0 0 0 1
                 0 0 0 0 1
-                3.2 0 0 0 -0.78"
+                3.2 0 0 0 -0.52"
             />
           </filter>
 
@@ -440,7 +442,7 @@ export function CompassOverlay({
           </div>
 
           <div className="font-metaphor absolute right-2 bottom-12 origin-center -rotate-90 bg-[var(--ink)]/80 px-2 py-0.5 text-[10px] font-bold tracking-[0.26em] text-[var(--parchment)] sm:right-3 sm:bottom-16 sm:text-xs">
-            COMMAND
+            {ru ? 'ВЫБОР' : 'COMMAND'}
           </div>
 
           <div

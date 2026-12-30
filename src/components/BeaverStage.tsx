@@ -1,3 +1,4 @@
+import { useLanguage } from '../language'
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ExternalLink } from 'lucide-react'
@@ -6,10 +7,10 @@ import type { GameEntry } from '../data/menuData'
 interface BeaverStageProps {
   activeGame: GameEntry
   onOpen: (game: GameEntry) => void
-  exiting?: boolean
 }
 
-export function BeaverStage({ activeGame, onOpen, exiting = false }: BeaverStageProps) {
+export function BeaverStage({ activeGame, onOpen }: BeaverStageProps) {
+  const ru = useLanguage() === 'ru'
   const emblemRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -44,12 +45,10 @@ export function BeaverStage({ activeGame, onOpen, exiting = false }: BeaverStage
 
   return (
     <div
-      className={`relative z-20 flex h-full w-full flex-col items-center justify-center pr-6 transition-opacity duration-200 sm:pr-12 ${
-        exiting ? 'opacity-0' : 'opacity-100'
-      }`}
+      className="relative z-20 flex h-full w-full flex-col items-center justify-center pr-6 sm:pr-12"
     >
       {/* Authentic Lonely Beaver woodcut/twig wordmark extracted from user's 4K video */}
-      <div className="pointer-events-none absolute top-6 right-1/2 translate-x-1/2 md:top-8 md:right-48 md:translate-x-0 lg:right-60">
+      <div className="studio-wordmark pointer-events-none absolute top-6 right-1/2 translate-x-1/2 md:top-8 md:right-48 md:translate-x-0 lg:right-60">
         <img
           src="/assets/lonely-beaver-wordmark.png"
           alt="Lonely Beaver"
@@ -76,7 +75,7 @@ export function BeaverStage({ activeGame, onOpen, exiting = false }: BeaverStage
             type="button"
             onClick={() => onOpen(activeGame)}
             className="group relative flex h-56 w-56 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-[var(--parchment)]/55 bg-[var(--ink)]/70 shadow-[0_18px_40px_rgba(0,0,0,0.85)] transition-transform duration-300 hover:scale-105 sm:h-68 sm:w-68 lg:h-76 lg:w-76"
-            aria-label={`Перейти на страницу игры ${activeGame.label}`}
+            aria-label={ru ? `Перейти на страницу игры ${activeGame.label}` : `Open ${activeGame.label} game page`}
           >
             <img
               src={activeGame.icon}
@@ -93,7 +92,7 @@ export function BeaverStage({ activeGame, onOpen, exiting = false }: BeaverStage
           />
         </div>
 
-        <div className="mt-5 max-w-md px-4">
+        <div className="relative isolate mt-5 max-w-md px-4 before:absolute before:-inset-x-16 before:-inset-y-10 before:-z-10 before:bg-[radial-gradient(ellipse,#000b_45%,transparent_72%)]">
           <p className="font-editorial text-lg leading-snug text-[var(--parchment)]/92 sm:text-xl">
             {activeGame.summary}
           </p>
@@ -104,7 +103,7 @@ export function BeaverStage({ activeGame, onOpen, exiting = false }: BeaverStage
               onClick={() => onOpen(activeGame)}
               className="ribbon-cut inline-flex cursor-pointer items-center gap-2 bg-[var(--parchment)] px-5 py-2 text-xs font-bold tracking-wider text-[var(--ink)] uppercase transition-colors hover:bg-[var(--amber)]"
             >
-              Открыть страницу игры
+              {ru ? 'Открыть страницу игры' : 'Open game page'}
             </button>
 
             {activeGame.storeUrl && (
