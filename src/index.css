@@ -85,6 +85,10 @@
   font-size: min(11vw, 10vh, 6rem);
 }
 
+.menu-word-long {
+  font-size: min(8.6vw, 8.2vh, 5rem);
+}
+
 @media (min-width: 768px) {
   .menu-word {
     font-size: min(6.05vw, 11.5vh, 7rem);
@@ -92,6 +96,10 @@
 
   .menu-word-slab {
     font-size: min(5.1vw, 9.5vh, 6rem);
+  }
+
+  .menu-word-long {
+    font-size: min(4.5vw, 8.6vh, 5.2rem);
   }
 }
 

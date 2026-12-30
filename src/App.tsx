@@ -95,7 +95,13 @@ export function App() {
     }
   }, [activeIndex, currentPageGame, games, openGamePage])
 
-  const background = !currentPageGame ? 6 : currentPageGame.id === 'tap-forge' ? 7 : 5
+  const background = !currentPageGame
+    ? 6
+    : currentPageGame.id === 'tap-forge'
+      ? 7
+      : currentPageGame.id === 'knife-evolution'
+        ? 9
+        : 5
   const accent = GAMES[activeIndex].accent
 
   return (
@@ -113,7 +119,7 @@ export function App() {
         )}
         <AnimatePresence initial={false} mode="sync">
           <Scene key={currentPageGame ? 'game' : 'menu'} game={currentPageGame}>
-            {currentPageGame?.id === 'tap-forge' ? (
+            {currentPageGame?.chapters ? (
               <TapForgePage game={currentPageGame} onBack={returnToMenu} />
             ) : currentPageGame ? (
               <GamePagePlaceholder game={currentPageGame} onBack={returnToMenu} />

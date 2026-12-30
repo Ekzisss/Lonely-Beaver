@@ -13,7 +13,7 @@ function getArcPose(index: number, count: number) {
   if (count === 2) {
     return index === 0
       ? { top: '18%', x: 'min(12vw, 14rem)', angle: 14, scale: 1 }
-      : { top: '42%', x: '3vw', angle: 2, scale: 1 }
+      : { top: '42%', x: 'min(8vw, 9.5rem)', angle: 2, scale: 1 }
   }
 
   const t = count <= 1 ? 0 : (index / (count - 1)) * 2 - 1

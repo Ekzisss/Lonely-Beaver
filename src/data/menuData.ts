@@ -4,6 +4,11 @@ export interface GameHighlight {
   description: string
 }
 
+export interface GameChapter {
+  label: string
+  highlight: number
+}
+
 export interface GameEntry {
   id: string
   num: string
@@ -18,11 +23,13 @@ export interface GameEntry {
   icon: string
   cover?: string
   screenshots?: { src: string; caption: string }[]
+  chapters?: GameChapter[]
   storeUrl?: string
   storeLabel?: string
   ruStoreUrl?: string
   website?: string
   genres?: string[]
+  pitch?: string
   summary: string
   highlights: GameHighlight[]
 }
@@ -49,10 +56,19 @@ function createGames(language: 'ru' | 'en'): GameEntry[] {
         { src: '/assets/games/tap-forge-battle.png', caption: t('Штурм башни', 'Storming the tower') },
         { src: '/assets/games/tap-forge-mine.png', caption: t('Добыча в шахте', 'Mining ore') },
       ],
+      chapters: [
+        { label: t('Кузница', 'Forge'), highlight: 1 },
+        { label: t('Башня', 'Tower'), highlight: 2 },
+        { label: t('Шахта', 'Mine'), highlight: 0 },
+      ],
       storeUrl: 'https://play.google.com/store/apps/details?id=com.flawed_cut.tap_forge',
       storeLabel: t('Открыть в Google Play', 'View on Google Play'),
       ruStoreUrl: 'https://www.rustore.ru/catalog/app/com.flawed_cut.tap_forge',
       website: 'https://tap-forge-game.web.app/',
+      pitch: t(
+        'Добывай руду, куй оружие в ритм ударов и штурмуй башню в пиксельном симуляторе кузнеца.',
+        'Mine ore, forge weapons to the beat and storm the tower in this pixel art blacksmith sim.'
+      ),
       summary:
         t('Пиксельный idle-симулятор кузнеца: добывай редкую руду в шахте, куй оружие и броню в ритм-мини-игре на наковальне, штурмуй башню, приручай питомцев и торгуй на аукционе.', 'Mine rare ore, forge weapons and armor in a rhythm minigame, storm the tower, tame pets and trade at auction in this pixel art idle blacksmith sim.'),
       highlights: [
@@ -77,37 +93,61 @@ function createGames(language: 'ru' | 'en'): GameEntry[] {
       ],
     },
     {
-      id: 'timber-rift',
+      id: 'knife-evolution',
+      genres: [t('Аркада', 'Arcade'), t('Экшен', 'Action'), t('Казуальная игра', 'Casual')],
       num: '2',
-      label: 'TIMBER RIFT',
-      subtitle: t('Тестовая игра · Прототип', 'Test game · Prototype'),
-      accent: '#38BDF8',
-      secondaryAccent: '#A5E9FF',
-      darkAccent: '#125782',
-      status: 'TEST DEMO',
-      platform: 'PC / WEB',
+      label: 'KNIFE EVOLUTION',
+      subtitle: t('Аркада · Android', 'Blade Arcade · Android'),
+      accent: '#38D66B',
+      secondaryAccent: '#A6F77B',
+      darkAccent: '#0F5C33',
+      status: 'SOON',
+      platform: 'ANDROID',
       year: '2026',
-      icon: '/assets/beaver-icon.png',
+      icon: '/assets/games/knife-evolution-icon.png',
+      screenshots: [
+        {
+          src: `/assets/games/knife-evolution-action-${language}.png`,
+          caption: t('Бросай в ритм', 'Throw on beat'),
+        },
+        {
+          src: `/assets/games/knife-evolution-boss-${language}.png`,
+          caption: t('Побеждай боссов', 'Crush bosses'),
+        },
+        {
+          src: `/assets/games/knife-evolution-weapons-${language}.png`,
+          caption: t('Эволюция клинков', 'Evolve your blades'),
+        },
+      ],
+      chapters: [
+        { label: t('Бросок', 'Throw'), highlight: 0 },
+        { label: t('Боссы', 'Bosses'), highlight: 1 },
+        { label: t('Арсенал', 'Arsenal'), highlight: 2 },
+      ],
+      pitch: t(
+        'Метай клинки в ритм, побеждай боссов и прокачай 6 видов оружия через 30 ступеней — от дерева до Абсолюта.',
+        'Throw blades on beat, crush bosses, and evolve 6 unique weapons across 30 tiers from Wood to Absolute.'
+      ),
       summary:
-        t('Тестовая карточка-заглушка для проверки переключения игр, динамической дуги меню и смены цветовой атмосферы. Замени её на свой следующий проект в один клик.', 'A sample game card for testing game selection, the curved menu and color changes. Replace it with your next project in one click.'),
+        t('Аркада на точность и чувство ритма с глубокой прокачкой: метай клинки между лезвиями, побеждай боссов с особыми фазами и куй 6 видов оружия через 30 ступеней — от дерева до звёзд и Абсолюта.', 'A one-tap precision arcade game with deep weapon progression: slip blades between stuck knives, crush bosses with shifting phases, and evolve 6 weapons across 30 tiers from Wood to Stars and Absolute.'),
       highlights: [
         {
-          title: 'Процедурная река',
-          meta: 'PROTOTYPE',
+          title: t('Броски в ритм и 150 этапов', 'Rhythm throws & 150 stages'),
+          meta: 'CORE LOOP',
           description:
-            'Тактический рогалик про сплав по северному течению, строительство плотин и оборону от ночного тумана.',
+            t('Мишень ускоряется и резко меняет направление — лови зазор одним тапом, раскалывай цели в щепки и открывай Hard-циклы.', 'The target speeds up and snaps into reverse — hit the gap with one tap, shatter targets into splinters, and unlock Hard cycles.'),
         },
         {
-          title: 'Физика брёвен',
-          meta: 'SANDBOX',
+          title: t('Боссы с чертами и фазами', 'Bosses with traits & phases'),
+          meta: 'BOSSES',
           description:
-            'Каждая преграда меняет русло и открывает неожиданные маршруты к редким артефактам.',
+            t('Каждые 5 этапов ждёт босс со своей механикой — Щит, Шипы, Зеркало или Трещины — и непредсказуемым ритмом вращения.', 'Every 5th stage brings a boss with distinct traits — Shield, Spikes, Mirror, or Cracks — and shifting spin patterns.'),
         },
         {
-          title: 'Готово под замену',
-          meta: 'PLACEHOLDER',
+          title: t('6 видов оружия и 30 материалов', '6 weapons & 30 material tiers'),
+          meta: 'EVOLUTION',
           description:
-            'Добавляй новые игры в массив GAMES — меню слева автоматически пересчитает дугу, углы и масштаб.',
+            t('Нож, сюрикен, топор, кунай, молот и гвоздь со своими навыками: прокачивай арсенал, героя и Атлас от дерева до Абсолюта.', 'Knife, shuriken, axe, kunai, hammer, and nail with unique skills: upgrade your arsenal, hero, and Material Atlas from Wood to Absolute.'),
         },
       ],
     },

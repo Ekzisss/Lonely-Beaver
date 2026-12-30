@@ -69,7 +69,7 @@
   padding: 0.6875rem 1.25rem;
   font-size: 0.875rem;
 }
-.forge header a:hover { background: #ffad43; }
+.forge header a:hover { background: var(--game-accent-2, #ffad43); }
 .forge-layout {
   margin: 0 auto;
   width: min(100%, 91.25rem);
@@ -88,6 +88,7 @@
   margin: 4vh 0 max(7vh, min(5.3vw, 9vh, 5.625rem));
 }
 .forge h1 .menu-word { font-size: min(6.6vw, 11vh, 6.875rem); }
+.forge h1.forge-title-long .menu-word { font-size: min(4.9vw, 8.8vh, 5.125rem); }
 .forge-paint {
   position: absolute;
   inset: -130% calc(-66% - max(0px, 16vw - 18.75rem)) -130% min(-40%, -12vw, 42.5rem - 53vw);
@@ -122,12 +123,12 @@
   text-transform: uppercase;
   letter-spacing: 0.13em;
   font-size: 0.6875rem;
-  color: #ffb34e;
+  color: var(--game-accent-2, #ffb34e);
 }
 .forge-genres li + li::before {
   content: '✦';
   margin-right: 0.75rem;
-  color: #ffae46;
+  color: var(--game-accent-2, #ffae46);
 }
 .forge-menus {
   display: grid;
@@ -164,7 +165,7 @@
 .forge nav a svg:last-child { margin-left: auto; }
 .forge nav button span {
   font: 900 0.88em 'Bodoni Moda', serif;
-  color: var(--amber);
+  color: var(--game-accent-2, var(--amber));
 }
 .forge nav button img {
   position: absolute;
@@ -181,7 +182,7 @@
 }
 .forge nav :is(a, button):is(:hover, :focus-visible, [aria-pressed=true])::before {
   inset: -31% -19% -32% -16%;
-  background: linear-gradient(95deg, #ed7027, #ffbb46 55%, #ee6f26);
+  background: linear-gradient(95deg, var(--game-accent, #ed7027), var(--game-accent-2, #ffbb46) 55%, var(--game-accent, #ee6f26));
 }
 .studio-wordmark::before,
 .forge nav :is(a, button):is(:hover, :focus-visible, [aria-pressed=true])::before {
@@ -221,7 +222,11 @@
   border: 1px dashed #fce8c880;
   outline: 1px solid #fce8c844;
   outline-offset: 0.75rem;
-  background: radial-gradient(#ee682260, #cc480b35 67%, transparent 68%);
+  background: radial-gradient(
+    color-mix(in srgb, var(--game-accent, #ee6822) 38%, transparent),
+    color-mix(in srgb, var(--game-accent-dark, #cc480b) 22%, transparent) 67%,
+    transparent 68%
+  );
   z-index: -2;
 }
 .forge-count {
@@ -250,13 +255,14 @@
   font-weight: 800;
 }
 .forge figcaption button { width: 2.75rem; height: 2.75rem; }
-.forge figcaption button:hover { color: var(--amber); }
+.forge figcaption button:hover { color: var(--game-accent-2, var(--amber)); }
 
 @media (max-width: 840px) {
   .forge-layout { display: block; max-width: 560px; }
   .forge-story { padding: 0; }
   .forge h1 { margin: 48px auto 56px; }
   .forge h1 .menu-word { font-size: min(10vw, 70px); }
+  .forge h1.forge-title-long .menu-word { font-size: min(7.2vw, 50px); }
   .forge-paint { inset: -145% -60% -145% -44%; }
   .forge-menus { padding-right: 0; gap: 5%; }
   .forge nav :is(a, button) { font-size: 17px; gap: 5px; height: 44px; }
