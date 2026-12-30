@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { animate, useMotionValue, useReducedMotion } from 'motion/react'
 import * as THREE from 'three'
+import { sceneTransition } from '../sceneTransition'
 
 interface MetaphorCanvasProps {
   accentHex: string
   variant: number
+  detail: boolean
 }
 
 const vertexShader = `
@@ -19,7 +22,9 @@ const fragmentShader = `
 
   varying vec2 vUv;
   uniform float uTime;
-  uniform int uVariant;
+  uniform int uMenu;
+  uniform int uGame;
+  uniform float uWipe;
   uniform vec2 uResolution;
   uniform vec2 uMouse;
   uniform vec3 uAccent;
@@ -108,7 +113,7 @@ const fragmentShader = `
     return 1.0 - smoothstep(width, width + 0.006, abs(distanceToEdge));
   }
 
-  float eclipse(vec2 q, float paper) {
+  float eclipse(vec2 q, float paper, int variant) {
     float r = length(q);
     vec2 dir = q / max(r, 0.001);
     float t = uTime * 0.09;
@@ -117,7 +122,7 @@ const fragmentShader = `
     float edge = r - 0.305 + (wash - 0.5) * 0.052 + rough * 0.026;
     float paint = 0.0;
 
-    if (uVariant == 1) {
+    if (variant == 1) {
       float sweep = dot(dir, vec2(-0.88, 0.47));
       float bristles = noise(dir * 3.0 + vec2(r * 265.0, t));
       float arc = edge + (bristles - 0.5) * 0.062;
@@ -125,28 +130,28 @@ const fragmentShader = `
       paint = stroke(arc, pressure) * (0.36 + 0.57 * bristles);
       paint += stroke(arc + 0.09, 0.012 - sweep * 0.021) * 0.48;
       paint += stroke(edge - 0.14, 0.005 + rough * 0.04) * 0.29;
-    } else if (uVariant == 2) {
+    } else if (variant == 2) {
       float bloom = edge + (wash - 0.5) * 0.32;
       float pool = smoothstep(-0.035, -0.02, bloom) - smoothstep(0.08, 0.48, bloom);
       paint = pool * (0.28 + wash * 0.54 + rough * 0.32);
       paint += stroke(bloom + 0.033, 0.004) * 0.32;
       paint += stroke(edge, 0.012) * (0.72 - wash);
       paint += stroke(bloom - 0.16, 0.006) * 0.18;
-    } else if (uVariant == 3) {
+    } else if (variant == 3) {
       vec2 brush = mat2(0.91, -0.42, 0.42, 0.91) * q;
       float drag = noise(brush * vec2(3.0, 360.0) + t);
       float band = brush.y + 0.085 * sin(brush.x * 4.0) + rough * 0.15 + drag * 0.11;
       float slash = stroke(band, 0.23) + stroke(band - 0.33, 0.034);
       paint = slash * smoothstep(-0.01, 0.0, edge) * (0.25 + 0.56 * drag);
       paint += stroke(edge + 0.018, 0.007 + rough * 0.022) * 0.62;
-    } else if (uVariant == 4) {
+    } else if (variant == 4) {
       float angle = atan(dir.y, dir.x) + 0.06 * sin(t) + rough * 0.07;
       float rays = smoothstep(0.14, 0.23, sin(angle * 23.0 + r * 2.0));
       float cut = smoothstep(0.03, 0.04, edge) * (1.0 - smoothstep(0.0, 0.68, edge));
       paint = cut * (0.12 + rays * (0.29 + rough * 0.36));
       paint += stroke(edge, 0.017 + rough * 0.055) * 0.82;
       paint += stroke(edge + 0.048, 0.003) * 0.38;
-    } else if (uVariant == 5) {
+    } else if (variant == 5) {
       float crescent = length(q + vec2(0.105, -0.044)) - 0.36;
       float spray = fbm(q * 19.0 + t) + rough * 0.42;
       float rim = crescent + (spray - 0.5) * 0.36;
@@ -154,7 +159,7 @@ const fragmentShader = `
       paint *= 0.94 - spray * 0.56;
       paint += stroke(edge, 0.007) * 0.46;
       paint += stains(q * 12.0, 0.0, paper) * smoothstep(0.0, 0.09, edge) * 0.78;
-    } else if (uVariant == 6) {
+    } else if (variant == 6) {
       float y = q.y - 0.53 * q.x + (wash - 0.5) * 0.37;
       float fibers = noise(vec2(q.x * 4.0 + t, y * 172.0));
       float bleed = abs(y + 0.04) + rough * 0.15;
@@ -164,7 +169,7 @@ const fragmentShader = `
       paint += stroke(y - 0.12 + rough * 0.08, 0.08) * fibers * 0.47;
       paint *= smoothstep(-0.02, 0.025, edge);
       paint += stroke(edge, 0.008) * (0.22 + cloud * 0.52);
-    } else if (uVariant == 7) {
+    } else if (variant == 7) {
       float mist = fbm(q * vec2(3.0, 13.0) + t);
       float ridge = q.y + 0.12 + (mist - 0.5) * 0.24 + rough * 0.05;
       float hill = ridge + 0.17 * sin(q.x * 5.0 + t);
@@ -174,7 +179,7 @@ const fragmentShader = `
       paint *= 0.48 + 0.52 * smoothstep(-0.01, 0.01, hill);
       paint += stroke(hill, 0.004) * 0.31;
       paint *= smoothstep(-0.24, -0.22, ridge - wash * 0.15);
-    } else if (uVariant == 8) {
+    } else if (variant == 8) {
       vec2 axes = vec2(q.y + q.x * 0.55, q.y - q.x * 0.85);
       float dry = noise(vec2(axes.x * 280.0, q.x * 4.0 + t));
       float wet = noise(vec2(axes.y * 150.0, q.x * 5.0 - t));
@@ -185,7 +190,7 @@ const fragmentShader = `
       paint += stroke(second - 0.15, 0.014) * wet;
       paint *= smoothstep(-0.01, 0.01, edge);
       paint += stroke(edge + 0.02, 0.005) * 0.38;
-    } else if (uVariant == 9) {
+    } else if (variant == 9) {
       float tide = edge + (wash - 0.5) * 0.22 + rough * 0.035;
       float pool = tide + 0.16 * q.x + 0.065 * sin(dir.y * 6.0 + t);
       paint = smoothstep(0.0, 0.012, tide) * (0.22 + 0.44 * wash);
@@ -218,7 +223,8 @@ const fragmentShader = `
     float paper = fbm(p * 46.0) + grain * 0.15;
     vec3 ink = vec3(0.047, 0.041, 0.038);
     vec2 center = vec2(0.19 * aspect, 0.13) + (uMouse - 0.5) * 0.025;
-    float intensity = eclipse(p - center, paper);
+    float edge = uWipe - 0.45 * (1.0 - uv.y);
+    float intensity = eclipse(p - center, paper, uv.x < edge ? uGame : uMenu);
     vec3 tint = mix(uAccent, vec3(1.0, 0.92, 0.78), smoothstep(0.68, 1.26, intensity));
     vec3 col = mix(ink, tint * intensity, smoothstep(0.0, 0.32, intensity));
     col *= mix(0.38, 1.0, smoothstep(0.36, 0.6, uv.x));
@@ -242,15 +248,29 @@ const fragmentShader = `
   }
 `
 
-export function MetaphorCanvas({ accentHex, variant }: MetaphorCanvasProps) {
+export function MetaphorCanvas({ accentHex, variant, detail }: MetaphorCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const variantUniform = useRef({ value: variant })
+  const menu = useRef({ value: 6 })
+  const game = useRef({ value: 7 })
+  const reduced = useReducedMotion()
+  const wipe = useMotionValue(detail ? 1.45 : 0)
   const targetAccentRef = useRef(new THREE.Color(accentHex).convertLinearToSRGB())
 
   useEffect(() => {
-    variantUniform.current.value = variant
+    const active = detail ? game : menu
+    active.current.value = variant
     targetAccentRef.current.set(accentHex).convertLinearToSRGB()
-  }, [accentHex, variant])
+  }, [accentHex, variant, detail])
+
+  useEffect(() => {
+    const target = detail ? 1.45 : 0
+    if (reduced) {
+      wipe.set(target)
+      return
+    }
+    const transition = animate(wipe, target, sceneTransition)
+    return () => transition.stop()
+  }, [detail, reduced, wipe])
 
   useEffect(() => {
     const container = containerRef.current
@@ -282,7 +302,9 @@ export function MetaphorCanvas({ accentHex, variant }: MetaphorCanvasProps) {
     const currentAccent = targetAccentRef.current.clone()
     const uniforms = {
       uTime: { value: 0 },
-      uVariant: variantUniform.current,
+      uMenu: menu.current,
+      uGame: game.current,
+      uWipe: { value: wipe.get() },
       uResolution: { value: new THREE.Vector2(container.clientWidth, container.clientHeight) },
       uMouse: { value: new THREE.Vector2(0.5, 0.5) },
       uAccent: { value: currentAccent },
@@ -319,16 +341,28 @@ export function MetaphorCanvas({ accentHex, variant }: MetaphorCanvasProps) {
 
     const start = performance.now()
     let rafId = 0
+    let previous = start
+    let slowFrames = 0
 
-    const render = () => {
-      uniforms.uTime.value = reducedMotion ? 0 : (performance.now() - start) * 0.001
+    const render = (now: number) => {
+      const elapsed = now - previous
+      previous = now
+      slowFrames = elapsed > 35 && !document.hidden ? slowFrames + 1 : 0
+      if (slowFrames >= 6 && renderer.getPixelRatio() > 0.35) {
+        renderer.setPixelRatio(Math.max(0.35, renderer.getPixelRatio() * Math.sqrt(24 / elapsed)))
+        slowFrames = 0
+      }
+
+
+      uniforms.uWipe.value = wipe.get()
+      uniforms.uTime.value = reducedMotion ? 0 : (now - start) * 0.001
       uniforms.uMouse.value.lerp(targetMouse, 0.05)
       currentAccent.lerp(targetAccentRef.current, reducedMotion ? 1.0 : 0.14)
       renderer.render(scene, camera)
       rafId = requestAnimationFrame(render)
     }
 
-    render()
+    render(start)
 
     return () => {
       cancelAnimationFrame(rafId)
@@ -341,7 +375,7 @@ export function MetaphorCanvas({ accentHex, variant }: MetaphorCanvasProps) {
         container.removeChild(renderer.domElement)
       }
     }
-  }, [])
+  }, [wipe])
 
   return (
     <div

@@ -67,7 +67,7 @@ export function BackgroundPicker({ accentHex, detail, defaultVariant }: Backgrou
 
   return (
     <>
-      <MetaphorCanvas accentHex={accentHex} variant={variant} />
+      <MetaphorCanvas accentHex={accentHex} variant={variant} detail={detail} />
       <div
         role="group"
         aria-label={ru ? 'Выбор фона' : 'Background'}

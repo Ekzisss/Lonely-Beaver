@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useIsPresent } from 'motion/react'
 
 interface PaintSplashProps {
   accent: string
@@ -159,11 +160,12 @@ export function PaintSplash({
   darkAccent,
   activeKey,
 }: PaintSplashProps) {
+  const present = useIsPresent()
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas || !present) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
@@ -194,7 +196,7 @@ export function PaintSplash({
       const img = new Image()
       img.onload = () => {
         loadedCount += 1
-        if (loadedCount === BRUSH_SRCS.length) {
+        if (reducedMotion && loadedCount === BRUSH_SRCS.length) {
           drawFrame(0)
         }
       }
@@ -402,8 +404,11 @@ export function PaintSplash({
       rafId = requestAnimationFrame(tick)
     }
 
-    return () => cancelAnimationFrame(rafId)
-  }, [accent, secondaryAccent, darkAccent, activeKey])
+    return () => {
+      cancelAnimationFrame(rafId)
+      for (const img of strokeImages) img.onload = null
+    }
+  }, [accent, secondaryAccent, darkAccent, activeKey, present])
 
   return (
     <canvas

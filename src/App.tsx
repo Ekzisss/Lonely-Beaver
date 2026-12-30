@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/
 import { BeaverStage } from './components/BeaverStage'
 import { CompassOverlay } from './components/CompassOverlay'
 import { GamePagePlaceholder } from './components/GamePagePlaceholder'
+import { gameClip, menuClip, sceneTransition } from './sceneTransition'
 import { MetaphorCanvas } from './components/MetaphorCanvas'
 import { BackgroundPicker } from './components/BackgroundPicker'
 import { TapForgePage } from './components/TapForgePage'
@@ -94,16 +95,24 @@ export function App() {
     }
   }, [activeIndex, currentPageGame, games, openGamePage])
 
+  const background = !currentPageGame ? 6 : currentPageGame.id === 'tap-forge' ? 7 : 5
+  const accent = GAMES[activeIndex].accent
+
   return (
     <LanguageContext value={language}>
-      <div className="relative h-dvh w-full overflow-hidden bg-[#fff8eb] text-[var(--parchment)]">
+      <div className="relative h-dvh w-full overflow-hidden bg-[var(--ink)] text-[var(--parchment)]">
         <Seo
           language={language}
           game={currentPageGame?.status === 'RELEASE' ? currentPageGame : null}
           origin={new URL(import.meta.env.VITE_SITE_URL || location.origin).origin}
         />
+        {import.meta.env.DEV ? (
+          <BackgroundPicker accentHex={accent} detail={!!currentPageGame} defaultVariant={background} />
+        ) : (
+          <MetaphorCanvas accentHex={accent} variant={background} detail={!!currentPageGame} />
+        )}
         <AnimatePresence initial={false} mode="sync">
-          <Scene key={currentPageGame ? 'game' : 'menu'} game={currentPageGame} accent={GAMES[activeIndex].accent}>
+          <Scene key={currentPageGame ? 'game' : 'menu'} game={currentPageGame}>
             {currentPageGame?.id === 'tap-forge' ? (
               <TapForgePage game={currentPageGame} onBack={returnToMenu} />
             ) : currentPageGame ? (
@@ -120,40 +129,23 @@ export function App() {
 
 interface SceneProps {
   game: GameEntry | null
-  accent: string
   children: ReactNode
 }
 
-const menuClip = {
-  visible: 'polygon(0% 0%, 100% 0%, 100% 100%, -45% 100%)',
-  hidden: 'polygon(175% 0%, 100% 0%, 100% 100%, 130% 100%)',
-}
-
-const gameClip = {
-  visible: 'polygon(0% 0%, 145% 0%, 100% 100%, 0% 100%)',
-  hidden: 'polygon(0% 0%, -30% 0%, -75% 100%, 0% 100%)',
-}
-
-function Scene({ game, accent, children }: SceneProps) {
+function Scene({ game, children }: SceneProps) {
   const present = useIsPresent()
   const reducedMotion = useReducedMotion()
   const clip = game ? gameClip : menuClip
-  const background = !game ? 6 : game.id === 'tap-forge' ? 7 : 5
 
   return (
     <motion.div
-      className="game-scene absolute inset-0 bg-[var(--ink)]"
+      className="game-scene absolute inset-0"
       inert={!present}
       initial={{ clipPath: clip.hidden }}
       animate={{ clipPath: clip.visible }}
       exit={{ clipPath: clip.hidden }}
-      transition={{ duration: reducedMotion ? 0 : 0.72, ease: [0.65, 0, 0.35, 1] }}
+      transition={reducedMotion ? { duration: 0 } : sceneTransition}
     >
-      {import.meta.env.DEV ? (
-        <BackgroundPicker accentHex={accent} detail={!!game} defaultVariant={background} />
-      ) : (
-        <MetaphorCanvas accentHex={accent} variant={background} />
-      )}
       <div className="relative h-full">{children}</div>
     </motion.div>
   )

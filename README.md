@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# Lonely Beaver
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Это мой личный сайт, где я показываю игры, которые делаю под именем **Lonely Beaver**.
 
-Currently, two official plugins are available:
+[Смотреть интро](public/assets/lonely-beaver-intro.mp4) · [Сайт Tap Forge](https://tap-forge-game.web.app/) · [Сообщить об уязвимости](SECURITY.md)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Главное меню Lonely Beaver с выбранной игрой Tap Forge](docs/menu.jpg)
 
-## React Compiler
+Главную я оформил как меню выбора игры. Прокрутите колёсико мыши или нажмите **↑ / ↓** — вместе с игрой меняются фон и палитра. **Enter** открывает страницу игры. Сайт доступен на русском и английском.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tap Forge
 
-## Expanding the Oxlint configuration
+**Idle RPG · Android**
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+Добудьте руду в шахте, выкуйте клинок ударами в такт и проверьте его в бою на этажах башни. В галерее на странице игры собраны скриншоты шахты, кузницы и штурма башни.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+[Google Play](https://play.google.com/store/apps/details?id=com.flawed_cut.tap_forge) · [RuStore](https://www.rustore.ru/catalog/app/com.flawed_cut.tap_forge)
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+<details>
+<summary>Посмотреть страницу Tap Forge</summary>
+
+![Страница Tap Forge с описанием кузницы и галереей игровых экранов](docs/forge.jpg)
+
+</details>

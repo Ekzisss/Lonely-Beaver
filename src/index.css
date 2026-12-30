@@ -97,7 +97,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .game-scene[inert] .menu-word > span:not(.sr-only) {
-    animation: scatter 155ms ease-in both;
+    animation: scatter 230ms ease-in both;
   }
 
   .game-scene[inert] .menu-word > span:nth-child(even) {
@@ -156,6 +156,7 @@
 }
 
 .stat-bar-cut dt {
+  translate: 0 1px;
   color: var(--ink);
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
@@ -163,6 +164,7 @@
 }
 
 .stat-bar-cut dd {
+  translate: 0 2px;
   position: relative;
   overflow: hidden;
   width: 4.875rem;
