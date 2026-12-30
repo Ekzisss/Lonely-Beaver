@@ -1,0 +1,13 @@
+name = "lonely-beaver-stats"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["0 */3 * * *"]
+
+[vars]
+ALLOWED_ORIGIN = "*"
+
+[[kv_namespaces]]
+binding = "STATS_KV"
+id = "c58345e53acc4a13b5bb00bb830e86dc"

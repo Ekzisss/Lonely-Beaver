@@ -1,8 +1,9 @@
 import { useLanguage } from '../language'
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Globe, Play, Store } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Globe, MessageSquare, Play, Star, Store } from 'lucide-react'
 import type { GameEntry } from '../data/menuData'
+import { formatStatNumber, useGameStats } from '../storeStats'
 import { MetaphorWord } from './MetaphorWord'
 import { PaintSplash } from './PaintSplash'
 import './TapForgePage.css'
@@ -10,6 +11,7 @@ import './TapForgePage.css'
 export function TapForgePage({ game, onBack }: { game: GameEntry; onBack: () => void }) {
   const ru = useLanguage() === 'ru'
   const chapters = game.chapters ?? []
+  const stats = useGameStats(game.id)
   const [index, setIndex] = useState(0)
   const reducedMotion = useReducedMotion()
   const reveal = {
@@ -31,6 +33,25 @@ export function TapForgePage({ game, onBack }: { game: GameEntry; onBack: () => 
     '--game-accent-2': game.secondaryAccent,
     '--game-accent-dark': game.darkAccent,
   } as CSSProperties
+
+  const downloadsDisplay =
+    stats?.downloads != null
+      ? formatStatNumber(stats.downloads, ru ? 'ru' : 'en')
+      : stats?.stores.googlePlay.downloadsText || stats?.stores.ruStore.downloadsText || null
+  const reviewsDisplay =
+    stats?.reviews != null ? formatStatNumber(stats.reviews, ru ? 'ru' : 'en') : null
+  const ratingDisplay = stats?.rating != null ? stats.rating.toFixed(1) : null
+  const hasStats = Boolean(stats?.available && (downloadsDisplay || reviewsDisplay || ratingDisplay))
+  const storeBreakdown = stats
+    ? [
+        stats.stores.googlePlay.available &&
+          `Google Play: ${stats.stores.googlePlay.downloads ?? stats.stores.googlePlay.downloadsText ?? '—'}`,
+        stats.stores.ruStore.available &&
+          `RuStore: ${stats.stores.ruStore.downloads ?? stats.stores.ruStore.downloadsText ?? '—'}`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined
 
   const move = useCallback((delta: number) => {
     if (chapters.length === 0) return
@@ -77,6 +98,37 @@ export function TapForgePage({ game, onBack }: { game: GameEntry; onBack: () => 
             <strong>{ru ? 'Жанры' : 'Genres'}</strong>
             <ul>{game.genres?.map(genre => <li key={genre}>{genre}</li>)}</ul>
           </div>
+          {hasStats && (
+            <div
+              className="forge-stats"
+              aria-label={ru ? 'Статистика в сторах' : 'Store statistics'}
+              title={storeBreakdown || undefined}
+            >
+              <strong>{ru ? 'Сторы' : 'Stores'}</strong>
+              <ul>
+                {downloadsDisplay && (
+                  <li>
+                    <Download size="0.9375rem" aria-hidden="true" />
+                    <span>{downloadsDisplay}</span>
+                    <em>{ru ? 'скачиваний' : 'downloads'}</em>
+                  </li>
+                )}
+                {reviewsDisplay && (
+                  <li>
+                    <MessageSquare size="0.9375rem" aria-hidden="true" />
+                    <span>{reviewsDisplay}</span>
+                    <em>{ru ? 'отзывов' : 'reviews'}</em>
+                  </li>
+                )}
+                {ratingDisplay && (
+                  <li>
+                    <Star size="0.9375rem" aria-hidden="true" />
+                    <span>{ratingDisplay}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
           <div className="forge-menus">
             <nav aria-label={ru ? 'Ссылки на игру' : 'Game links'}>
               <h2>{ru ? 'Играть' : 'Play'}</h2>

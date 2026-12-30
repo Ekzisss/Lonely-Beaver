@@ -124,6 +124,7 @@ function createGames(language: 'ru' | 'en'): GameEntry[] {
         { label: t('Боссы', 'Bosses'), highlight: 1 },
         { label: t('Арсенал', 'Arsenal'), highlight: 2 },
       ],
+      website: 'https://knife-evolution-game.web.app/',
       pitch: t(
         'Метай клинки в ритм, побеждай боссов и прокачай 6 видов оружия через 30 ступеней — от дерева до Абсолюта.',
         'Throw blades on beat, crush bosses, and evolve 6 unique weapons across 30 tiers from Wood to Absolute.'

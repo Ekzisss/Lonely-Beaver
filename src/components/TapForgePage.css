@@ -130,6 +130,45 @@
   margin-right: 0.75rem;
   color: var(--game-accent-2, #ffae46);
 }
+.forge-stats, .forge-stats ul, .forge-stats li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.forge-stats {
+  gap: 0.375rem 0.75rem;
+  margin: -0.625rem 0 1.25rem;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 0.3125rem black;
+}
+.forge-stats strong {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.6875rem;
+  color: var(--game-accent-2, #ffb34e);
+}
+.forge-stats ul {
+  gap: 0.375rem 0.875rem;
+}
+.forge-stats li {
+  gap: 0.35rem;
+}
+.forge-stats li + li::before {
+  content: '✦';
+  margin-right: 0.5rem;
+  color: var(--game-accent-2, #ffae46);
+}
+.forge-stats li svg {
+  color: var(--game-accent-2, #ffae46);
+  flex-shrink: 0;
+}
+.forge-stats li span {
+  font-weight: 800;
+}
+.forge-stats li em {
+  font-style: normal;
+  opacity: 0.82;
+}
 .forge-menus {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -269,6 +308,8 @@
   .forge nav h2 { font-size: 14px; padding-left: 8px; }
   .forge-genres, .forge-genres ul { gap: 4px 7px; font-size: 12px; }
   .forge-genres li + li::before { margin-right: 7px; }
+  .forge-stats, .forge-stats ul { gap: 4px 8px; font-size: 12px; }
+  .forge-stats li + li::before { margin-right: 5px; }
   .forge figure { width: min(64vw, 320px); margin: 42px auto 0; }
   .forge-count { right: -24%; }
   .forge-copy { min-height: 0; padding: 14px; background: #0c0907dd; }
