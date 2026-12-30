@@ -86,7 +86,7 @@ export function BeaverStage({ activeGame, onOpen }: BeaverStageProps) {
           </button>
 
           <img
-            src="/assets/beaver-icon.png"
+            src="/assets/beaver-icon.webp"
             alt="Lonely Beaver"
             className="pointer-events-none absolute right-2 bottom-2 h-14 w-14 rounded-full border border-[var(--parchment)]/60 bg-[var(--ink)]/90 p-1 shadow-xl"
           />

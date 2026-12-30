@@ -52,9 +52,9 @@ function createGames(language: 'ru' | 'en'): GameEntry[] {
       icon: '/assets/games/tap-forge-icon.png',
       cover: '/assets/games/tap-forge-feature.png',
       screenshots: [
-        { src: '/assets/games/tap-forge-forge.png', caption: t('Мини-игра кузницы', 'Forging minigame') },
-        { src: '/assets/games/tap-forge-battle.png', caption: t('Штурм башни', 'Storming the tower') },
-        { src: '/assets/games/tap-forge-mine.png', caption: t('Добыча в шахте', 'Mining ore') },
+        { src: '/assets/games/tap-forge-forge.webp', caption: t('Мини-игра кузницы', 'Forging minigame') },
+        { src: '/assets/games/tap-forge-battle.webp', caption: t('Штурм башни', 'Storming the tower') },
+        { src: '/assets/games/tap-forge-mine.webp', caption: t('Добыча в шахте', 'Mining ore') },
       ],
       chapters: [
         { label: t('Кузница', 'Forge'), highlight: 1 },
@@ -104,18 +104,18 @@ function createGames(language: 'ru' | 'en'): GameEntry[] {
       status: 'SOON',
       platform: 'ANDROID',
       year: '2026',
-      icon: '/assets/games/knife-evolution-icon.png',
+      icon: '/assets/games/knife-evolution-icon.webp',
       screenshots: [
         {
-          src: `/assets/games/knife-evolution-action-${language}.png`,
+          src: `/assets/games/knife-evolution-action-${language}.webp`,
           caption: t('Бросай в ритм', 'Throw on beat'),
         },
         {
-          src: `/assets/games/knife-evolution-boss-${language}.png`,
+          src: `/assets/games/knife-evolution-boss-${language}.webp`,
           caption: t('Побеждай боссов', 'Crush bosses'),
         },
         {
-          src: `/assets/games/knife-evolution-weapons-${language}.png`,
+          src: `/assets/games/knife-evolution-weapons-${language}.webp`,
           caption: t('Эволюция клинков', 'Evolve your blades'),
         },
       ],

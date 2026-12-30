@@ -143,7 +143,7 @@ export function TapForgePage({ game, onBack }: { game: GameEntry; onBack: () => 
               {chapters.map(({ label }, i) => (
                 <button key={label} aria-pressed={i === safeIndex} onClick={() => setIndex(i)}>
                   <span>0{i + 1}</span> {label}
-                  {game.screenshots?.[i] && <img src={game.screenshots[i].src} alt="" />}
+                  {game.screenshots?.[i] && <img src={game.screenshots[i].src} alt="" decoding="async" />}
                 </button>
               ))}
             </nav>
@@ -159,7 +159,7 @@ export function TapForgePage({ game, onBack }: { game: GameEntry; onBack: () => 
         </section>
         <figure>
           <span className="forge-count" aria-hidden="true">{safeIndex + 1}</span>
-          {shot && <motion.img key={shot.src} {...reveal} src={shot.src} alt={shot.caption} />}
+          {shot && <motion.img key={shot.src} {...reveal} src={shot.src} alt={shot.caption} decoding="async" fetchPriority="high" />}
           <figcaption>
             <button aria-label={ru ? 'Предыдущий скриншот' : 'Previous screenshot'} onClick={() => move(-1)}><ArrowLeft /></button>
             <span>0{safeIndex + 1} / 0{chapters.length}</span>
