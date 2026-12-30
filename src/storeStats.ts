@@ -25,7 +25,7 @@ interface StatsResponse {
   games: Record<string, GameStoreStats>
 }
 
-const STATS_API_URL = (import.meta.env.VITE_STATS_API_URL ?? '').trim()
+const STATS_API_URL = (import.meta.env.VITE_STATS_API_URL ?? '').trim() || '/store-stats.json'
 
 let cachedStats: StatsResponse | null = null
 let inflight: Promise<StatsResponse | null> | null = null

@@ -1,0 +1,45 @@
+{
+  "updatedAt": "2026-12-30T16:18:11.204Z",
+  "games": {
+    "tap-forge": {
+      "available": true,
+      "downloads": 209,
+      "reviews": 5,
+      "rating": 5,
+      "stores": {
+        "googlePlay": {
+          "available": true,
+          "downloads": 209,
+          "downloadsText": "100+",
+          "ratings": null,
+          "reviews": null,
+          "rating": null
+        },
+        "ruStore": {
+          "available": true,
+          "downloads": null,
+          "downloadsText": "до 1 тыс",
+          "ratings": 5,
+          "reviews": 5,
+          "rating": 5
+        }
+      }
+    },
+    "knife-evolution": {
+      "available": false,
+      "downloads": null,
+      "reviews": null,
+      "rating": null,
+      "stores": {
+        "googlePlay": {
+          "available": false,
+          "status": 404
+        },
+        "ruStore": {
+          "available": false,
+          "status": 404
+        }
+      }
+    }
+  }
+}
