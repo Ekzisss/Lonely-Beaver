@@ -22,6 +22,8 @@ export interface GameEntry {
   year: string
   icon: string
   cover?: string
+  coverWidth?: number
+  coverHeight?: number
   screenshots?: { src: string; caption: string }[]
   chapters?: GameChapter[]
   storeUrl?: string
@@ -51,6 +53,8 @@ function createGames(language: 'ru' | 'en'): GameEntry[] {
       year: '2026',
       icon: '/assets/games/tap-forge-icon.png',
       cover: '/assets/games/tap-forge-feature.png',
+      coverWidth: 1024,
+      coverHeight: 500,
       screenshots: [
         { src: '/assets/games/tap-forge-forge.webp', caption: t('Мини-игра кузницы', 'Forging minigame') },
         { src: '/assets/games/tap-forge-battle.webp', caption: t('Штурм башни', 'Storming the tower') },

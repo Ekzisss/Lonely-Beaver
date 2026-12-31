@@ -2,11 +2,11 @@
 
 Это мой личный сайт, где я показываю игры, которые делаю под именем **Lonely Beaver**.
 
-[Смотреть интро](public/assets/lonely-beaver-intro.mp4) · [Сайт Tap Forge](https://tap-forge-game.web.app/) · [Сообщить об уязвимости](SECURITY.md)
+[Открыть сайт](https://lonely-beaver.web.app/) · [Смотреть интро](public/assets/lonely-beaver-intro.mp4) · [Сообщить об уязвимости](SECURITY.md)
 
 ![Главное меню Lonely Beaver с выбранной игрой Tap Forge](docs/menu.jpg)
 
-Главную я оформил как меню выбора игры. Прокрутите колёсико мыши или нажмите **↑ / ↓** — вместе с игрой меняются фон и палитра. **Enter** открывает страницу игры. Сайт доступен на русском и английском.
+Главную я оформил как меню выбора игры. Прокрутите колёсико мыши или нажмите **↑ / ↓** — вместе с игрой меняются фон и палитра. **Enter** открывает страницу игры. Сайт доступен на русском и английском, а для вышедших игр регулярно подтягивается актуальная статистика из Google Play и RuStore.
 
 ## Tap Forge
 
@@ -14,7 +14,7 @@
 
 Добудьте руду в шахте, выкуйте клинок ударами в такт и проверьте его в бою на этажах башни. В галерее на странице игры собраны скриншоты шахты, кузницы и штурма башни.
 
-[Google Play](https://play.google.com/store/apps/details?id=com.flawed_cut.tap_forge) · [RuStore](https://www.rustore.ru/catalog/app/com.flawed_cut.tap_forge)
+[Google Play](https://play.google.com/store/apps/details?id=com.flawed_cut.tap_forge) · [RuStore](https://www.rustore.ru/catalog/app/com.flawed_cut.tap_forge) · [Сайт игры](https://tap-forge-game.web.app/)
 
 <details>
 <summary>Посмотреть страницу Tap Forge</summary>
@@ -22,6 +22,14 @@
 ![Страница Tap Forge с описанием кузницы и галереей игровых экранов](docs/forge.jpg)
 
 </details>
+
+## Knife Evolution
+
+**Аркада · Android · Скоро**
+
+Аркада на точность и чувство ритма: метайте клинки между лезвиями, побеждайте боссов с особыми фазами и прокачайте 6 видов оружия через 30 ступеней — от дерева до Абсолюта.
+
+[Сайт игры](https://knife-evolution-game.web.app/)
 
 ---
 
